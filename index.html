@@ -38,7 +38,7 @@
   #extLayer.zoom.zoomed{transform:scale(1.9);}
   #ext{
     position:absolute;inset:-6%;
-    background:url("assets/exterior.jpg") center 52%/cover no-repeat;
+    background:url("https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@4d011a15/assets/exterior.jpg") center 52%/cover no-repeat;
     transform:scale(1.08);
     transition:transform 7.5s linear;
   }
@@ -62,7 +62,7 @@
   }
   #scene{
     position:absolute;inset:-5%;
-    background:url("assets/scene.jpg") center 46%/cover no-repeat;
+    background:url("https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@4d011a15/assets/scene.jpg") center 46%/cover no-repeat;
     transform:scale(1.16);
     filter:saturate(1.06) contrast(1.03) brightness(1.06);
     transition:transform 2.8s cubic-bezier(.2,.7,.2,1);
@@ -317,7 +317,7 @@
 
   /* ---------- 天空蒙版：预生成的 mask，pages 只加载不读像素（file:// 下防污染） ---------- */
   const skyMask = new Image();
-  skyMask.src = 'assets/sky-mask.png';
+  skyMask.src = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@4d011a15/assets/sky-mask.png';
   const mLayer = document.createElement('canvas');
   mLayer.width = W; mLayer.height = H;
   const mctx = mLayer.getContext('2d');
@@ -1280,7 +1280,7 @@
   });
 
   /* ---------- 配乐 ---------- */
-  const bgm = new Audio('assets/music.mp3');
+  const bgm = new Audio('https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@4d011a15/assets/music.mp3');
   window.__bgm = bgm;
   bgm.volume = 0.85;
   let bgmOn = false;
