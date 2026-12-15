@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="data:,">
 <title>生日快乐 · 团支书大人</title>
 <style>
   :root{
@@ -222,6 +223,10 @@
   @keyframes gatePulse{0%,100%{transform:scale(1);opacity:.9;}50%{transform:scale(1.06);opacity:1;}}
   #gateText{color:rgba(246,239,228,.82);font-size:15px;letter-spacing:.42em;text-indent:.42em;}
   #gateSub{color:rgba(246,239,228,.45);font-size:12px;letter-spacing:.3em;text-indent:.3em;}
+
+  #rotateHint{display:none;position:fixed;left:0;right:0;bottom:22px;text-align:center;
+    color:rgba(246,239,228,.55);font-size:13px;letter-spacing:.28em;z-index:200;pointer-events:none;}
+  @media (orientation: portrait){ #rotateHint{display:block;} }
 </style>
 </head>
 <body>
@@ -269,6 +274,7 @@
       <div id="endText">生日快乐</div>
     </div>
 
+    <div id="rotateHint">横 过 手 机 看 更 好</div>
     <div id="gate">
       <div id="gateRing"></div>
       <div id="gateText">点 一 下 开 启</div>
@@ -1269,6 +1275,7 @@
       const gateText = document.getElementById('gateText');
       document.getElementById('gateRing').addEventListener('click', () => {});
       gate.addEventListener('click', () => {
+        try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
         gate.classList.add('gone');
         startMusic();
         play();
