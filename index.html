@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" href="data:,">
 <title>生日快乐 · 团支书大人</title>
 <style>
@@ -10,13 +11,15 @@
     --cream:#F6EFE4;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
-  html,body{height:100%;background:#000;overflow:hidden;
+  html,body{height:100%;background:#000;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;
     font-family:"Noto Serif SC","Songti SC",serif;-webkit-font-smoothing:antialiased;}
 
-  #viewport{position:fixed;inset:0;display:grid;place-items:center;}
+  #viewport{position:fixed;inset:0;overflow:hidden;}
   #stage{
-    position:relative;width:1280px;height:720px;overflow:hidden;
-    transform-origin:center center;background:#000;
+    position:absolute;left:50%;top:50%;
+    width:1280px;height:720px;overflow:hidden;
+    transform-origin:center center;transform:translate(-50%,-50%);
+    background:#000;
     box-shadow:0 40px 120px rgba(0,0,0,.85);
   }
   .grade{position:absolute;inset:0;pointer-events:none;}
@@ -307,7 +310,7 @@
   /* ---------- 自适应 ---------- */
   function fit(){
     const k = Math.min(window.innerWidth / W, window.innerHeight / H);
-    stage.style.transform = `scale(${k})`;
+    stage.style.transform = `translate(-50%,-50%) scale(${k})`;
   }
   window.addEventListener('resize', fit); fit();
 
@@ -1275,7 +1278,12 @@
       const gateText = document.getElementById('gateText');
       document.getElementById('gateRing').addEventListener('click', () => {});
       gate.addEventListener('click', () => {
-        try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+        try {
+            const el = document.documentElement;
+            if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+          } catch (e) {}
         gate.classList.add('gone');
         startMusic();
         play();
