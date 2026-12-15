@@ -33,7 +33,7 @@
 </head>
 <body>
 <div id="wrap">
-  <video id="v" playsinline webkit-playsinline preload="metadata" muted></video>
+  <video id="v" preload="auto" controls muted></video>
 </div>
 
 <div id="gate">
@@ -49,17 +49,23 @@
   const txt = document.getElementById('txt');
   v.src = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@a293100a/assets/vertical.mp4';
 
+  function goFullscreen(){
+    try {
+      if (v.webkitEnterFullscreen) { v.webkitEnterFullscreen(); return; }
+      if (v.requestFullscreen) { v.requestFullscreen().catch(() => {}); return; }
+      if (v.webkitRequestFullscreen) v.webkitRequestFullscreen();
+    } catch (e) {}
+  }
+
   function start(){
     gate.classList.add('gone');
     v.muted = false;
     try { v.currentTime = 0; } catch (e) {}
     const p = v.play();
     if (p && p.catch) p.catch(() => {});
-    // iOS 只能用原生播放器全屏；安卓/桌面尝试 Fullscreen API
-    try {
-      if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
-      else if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
-    } catch (e) {}
+    goFullscreen();
+    // 有些浏览器要先开始播才允许全屏，补一次
+    setTimeout(() => { if (!v.paused && !document.fullscreenElement) goFullscreen(); }, 350);
   }
 
   gate.addEventListener('click', start);
