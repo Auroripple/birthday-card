@@ -39,7 +39,7 @@
 <div id="gate">
   <div id="ring"></div>
   <div id="txt">点 一 下 播 放</div>
-  <div id="sub">带 音 乐 · 竖 屏 全 屏</div>
+  <div id="sub">带 音 乐 · 横 过 手 机 看 更 好</div>
 </div>
 
 <script>
@@ -47,7 +47,37 @@
   const v = document.getElementById('v');
   const gate = document.getElementById('gate');
   const txt = document.getElementById('txt');
-  v.src = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@a293100a/assets/vertical.mp4';
+
+  const V_SRC = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@a293100a/assets/vertical.mp4';
+  const H_SRC = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@1255ffdc/assets/horizontal.mp4';
+
+  // 竖屏用竖版，横屏用 16:9 横版——横过来就是满屏
+  function want(){ return window.innerHeight > window.innerWidth ? V_SRC : H_SRC; }
+
+  let keepT = 0, keepPlaying = false;
+  function syncSource(initial){
+    const src = want();
+    if (v.dataset.src === src) return;
+    if (!initial){
+      keepT = v.currentTime || 0;
+      keepPlaying = !v.paused;
+    }
+    v.dataset.src = src;
+    v.src = src;
+    if (!initial){
+      const onMeta = () => {
+        v.removeEventListener('loadedmetadata', onMeta);
+        if (keepT > 0.2) { try { v.currentTime = keepT; } catch (e) {} }
+        if (keepPlaying) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+        keepPlaying = false;
+      };
+      v.addEventListener('loadedmetadata', onMeta);
+    }
+  }
+  syncSource(true);
+
+  window.addEventListener('resize', () => syncSource(false));
+  window.addEventListener('orientationchange', () => setTimeout(() => syncSource(false), 250));
 
   function goFullscreen(){
     try {
@@ -64,16 +94,12 @@
     const p = v.play();
     if (p && p.catch) p.catch(() => {});
     goFullscreen();
-    // 有些浏览器要先开始播才允许全屏，补一次
     setTimeout(() => { if (!v.paused && !document.fullscreenElement) goFullscreen(); }, 350);
   }
 
   gate.addEventListener('click', start);
   v.addEventListener('click', () => { if (v.paused) start(); });
   v.addEventListener('ended', () => { txt.textContent = '再 看 一 遍'; gate.classList.remove('gone'); });
-
-  // 预载元数据（不自动播放，等用户点）
-  v.addEventListener('loadedmetadata', () => {}, { once: true });
 })();
 </script>
 </body>
