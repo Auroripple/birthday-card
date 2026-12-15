@@ -8,8 +8,15 @@
   *{margin:0;padding:0;box-sizing:border-box;}
   html,body{height:100%;background:#000;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;
     font-family:"Noto Serif SC","Songti SC",serif;}
-  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;}
-  #v{width:100%;height:100%;object-fit:contain;background:#000;display:block;}
+  #wrap{position:fixed;inset:0;background:#000;}
+  video{position:absolute;inset:0;width:100%;height:100%;background:#000;display:none;}
+  video.on{display:block;}
+  /* 横屏：铺满（略裁上下），不出现左右黑边 */
+  body.land #vv{display:none;}
+  body.land #vh{display:block;object-fit:cover;}
+  /* 竖屏：竖版视频，轻微留边 */
+  body.port #vh{display:none;}
+  body.port #vv{display:block;object-fit:contain;}
   #gate{
     position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:22px;cursor:pointer;
@@ -31,9 +38,10 @@
   #sub{color:rgba(246,239,228,.45);font-size:12px;letter-spacing:.28em;text-indent:.28em;}
 </style>
 </head>
-<body>
+<body class="port">
 <div id="wrap">
-  <video id="v" preload="auto" controls muted></video>
+  <video id="vv" preload="metadata" controls muted></video>
+  <video id="vh" preload="metadata" controls muted></video>
 </div>
 
 <div id="gate">
@@ -44,42 +52,47 @@
 
 <script>
 (() => {
-  const v = document.getElementById('v');
+  const vv = document.getElementById('vv');
+  const vh = document.getElementById('vh');
   const gate = document.getElementById('gate');
   const txt = document.getElementById('txt');
 
-  const V_SRC = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@a293100a/assets/vertical.mp4';
-  const H_SRC = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@1255ffdc/assets/horizontal.mp4';
+  vv.src = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@a293100a/assets/vertical.mp4';
+  vh.src = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@1255ffdc/assets/horizontal.mp4';
 
-  // 竖屏用竖版，横屏用 16:9 横版——横过来就是满屏
-  function want(){ return window.innerHeight > window.innerWidth ? V_SRC : H_SRC; }
+  let cur = vv;          // 当前正在看的那个
+  let started = false;
 
-  let keepT = 0, keepPlaying = false;
-  function syncSource(initial){
-    const src = want();
-    if (v.dataset.src === src) return;
-    if (!initial){
-      keepT = v.currentTime || 0;
-      keepPlaying = !v.paused;
-    }
-    v.dataset.src = src;
-    v.src = src;
-    if (!initial){
-      const onMeta = () => {
-        v.removeEventListener('loadedmetadata', onMeta);
-        if (keepT > 0.2) { try { v.currentTime = keepT; } catch (e) {} }
-        if (keepPlaying) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
-        keepPlaying = false;
+  function isFullscreen(){
+    return !!(document.fullscreenElement || vv.webkitDisplayingFullscreen || vh.webkitDisplayingFullscreen);
+  }
+
+  /* 只切显示，不重载 src —— 避免旋转时重新加载把全屏踢掉 */
+  function applyOrientation(){
+    if (isFullscreen()) return;         // 全屏播放中不要动
+    const portrait = window.innerHeight > window.innerWidth;
+    document.body.classList.toggle('port', portrait);
+    document.body.classList.toggle('land', !portrait);
+    const next = portrait ? vv : vh;
+    if (next === cur) return;
+
+    const t = cur.currentTime || 0;
+    const playing = !cur.paused;
+    cur.pause();
+    cur.classList.remove('on');
+    next.classList.add('on');
+    cur = next;
+    if (started){
+      const seekAndPlay = () => {
+        try { next.currentTime = t; } catch (e) {}
+        if (playing) { const pr = next.play(); if (pr && pr.catch) pr.catch(() => {}); }
       };
-      v.addEventListener('loadedmetadata', onMeta);
+      if (next.readyState >= 1) seekAndPlay();
+      else next.addEventListener('loadedmetadata', seekAndPlay, { once: true });
     }
   }
-  syncSource(true);
 
-  window.addEventListener('resize', () => syncSource(false));
-  window.addEventListener('orientationchange', () => setTimeout(() => syncSource(false), 250));
-
-  function goFullscreen(){
+  function goFullscreen(v){
     try {
       if (v.webkitEnterFullscreen) { v.webkitEnterFullscreen(); return; }
       if (v.requestFullscreen) { v.requestFullscreen().catch(() => {}); return; }
@@ -89,17 +102,27 @@
 
   function start(){
     gate.classList.add('gone');
-    v.muted = false;
-    try { v.currentTime = 0; } catch (e) {}
-    const p = v.play();
+    started = true;
+    cur.muted = false;
+    try { cur.currentTime = 0; } catch (e) {}
+    const p = cur.play();
     if (p && p.catch) p.catch(() => {});
-    goFullscreen();
-    setTimeout(() => { if (!v.paused && !document.fullscreenElement) goFullscreen(); }, 350);
+    goFullscreen(cur);
+    setTimeout(() => { if (!cur.paused && !isFullscreen()) goFullscreen(cur); }, 350);
   }
 
   gate.addEventListener('click', start);
-  v.addEventListener('click', () => { if (v.paused) start(); });
-  v.addEventListener('ended', () => { txt.textContent = '再 看 一 遍'; gate.classList.remove('gone'); });
+  vv.addEventListener('click', () => { if (vv.paused) start(); });
+  vh.addEventListener('click', () => { if (vh.paused) start(); });
+  [vv, vh].forEach(v => v.addEventListener('ended', () => {
+    txt.textContent = '再 看 一 遍';
+    gate.classList.remove('gone');
+  }));
+
+  applyOrientation();
+  window.addEventListener('resize', () => setTimeout(applyOrientation, 120));
+  window.addEventListener('orientationchange', () => setTimeout(applyOrientation, 300));
+  document.addEventListener('fullscreenchange', () => setTimeout(applyOrientation, 200));
 })();
 </script>
 </body>
