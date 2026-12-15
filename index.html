@@ -309,8 +309,11 @@
 
   /* ---------- 自适应 ---------- */
   function fit(){
-    const k = Math.min(window.innerWidth / W, window.innerHeight / H);
-    stage.style.transform = `translate(-50%,-50%) scale(${k})`;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const portrait = vh > vw;
+    // 竖屏时把 16:9 的画面旋转 90°，铺满整屏；手机横过来就自动转正
+    const k = portrait ? Math.min(vh / W, vw / H) : Math.min(vw / W, vh / H);
+    stage.style.transform = `translate(-50%,-50%) ${portrait ? 'rotate(90deg) ' : ''}scale(${k})`;
   }
   window.addEventListener('resize', fit); fit();
 
