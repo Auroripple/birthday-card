@@ -40,14 +40,14 @@
 </head>
 <body class="port">
 <div id="wrap">
-  <video id="vv" preload="metadata" controls muted></video>
-  <video id="vh" preload="metadata" controls muted></video>
+  <video id="vv" playsinline webkit-playsinline preload="metadata" controls muted></video>
+  <video id="vh" playsinline webkit-playsinline preload="metadata" controls muted></video>
 </div>
 
 <div id="gate">
   <div id="ring"></div>
   <div id="txt">点 一 下 播 放</div>
-  <div id="sub">带 音 乐 · 横 过 手 机 看 更 好</div>
+  <div id="sub">带 音 乐 · 横 过 来 自 动 满 屏</div>
 </div>
 
 <script>
@@ -107,8 +107,6 @@
     try { cur.currentTime = 0; } catch (e) {}
     const p = cur.play();
     if (p && p.catch) p.catch(() => {});
-    goFullscreen(cur);
-    setTimeout(() => { if (!cur.paused && !isFullscreen()) goFullscreen(cur); }, 350);
   }
 
   gate.addEventListener('click', start);
