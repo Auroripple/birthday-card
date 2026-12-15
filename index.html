@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>
+  // 手机 / 微信打开时跳到竖屏视频版（更稳、能真正铺满屏）
+  if (/Android|iPhone|iPad|iPod|Mobile|MicroMessenger/i.test(navigator.userAgent)) {
+    location.replace('phone.html');
+  }
+</script>
 <link rel="icon" href="data:,">
 <title>生日快乐 · 团支书大人</title>
 <style>

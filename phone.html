@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>生日快乐</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;background:#000;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;
+    font-family:"Noto Serif SC","Songti SC",serif;}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;}
+  #v{width:100%;height:100%;object-fit:contain;background:#000;display:block;}
+  #gate{
+    position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:22px;cursor:pointer;
+    background:radial-gradient(120% 100% at 50% 50%, rgba(8,10,20,.45), rgba(0,0,0,.86));
+    transition:opacity .55s ease;
+  }
+  #gate.gone{opacity:0;pointer-events:none;}
+  #ring{
+    width:96px;height:96px;border-radius:50%;
+    border:1px solid rgba(231,192,123,.72);
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.28);backdrop-filter:blur(4px);
+    animation:pulse 2.8s ease-in-out infinite;
+  }
+  #ring::after{content:"";width:0;height:0;border-left:22px solid rgba(246,239,228,.95);
+    border-top:14px solid transparent;border-bottom:14px solid transparent;margin-left:6px;}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.9;}50%{transform:scale(1.06);opacity:1;}}
+  #txt{color:rgba(246,239,228,.85);font-size:16px;letter-spacing:.4em;text-indent:.4em;}
+  #sub{color:rgba(246,239,228,.45);font-size:12px;letter-spacing:.28em;text-indent:.28em;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <video id="v" playsinline webkit-playsinline preload="metadata" muted></video>
+</div>
+
+<div id="gate">
+  <div id="ring"></div>
+  <div id="txt">点 一 下 播 放</div>
+  <div id="sub">带 音 乐 · 竖 屏 全 屏</div>
+</div>
+
+<script>
+(() => {
+  const v = document.getElementById('v');
+  const gate = document.getElementById('gate');
+  const txt = document.getElementById('txt');
+  v.src = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@a293100a/assets/vertical.mp4';
+
+  function start(){
+    gate.classList.add('gone');
+    v.muted = false;
+    try { v.currentTime = 0; } catch (e) {}
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});
+    // iOS 只能用原生播放器全屏；安卓/桌面尝试 Fullscreen API
+    try {
+      if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+      else if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+    } catch (e) {}
+  }
+
+  gate.addEventListener('click', start);
+  v.addEventListener('click', () => { if (v.paused) start(); });
+  v.addEventListener('ended', () => { txt.textContent = '再 看 一 遍'; gate.classList.remove('gone'); });
+
+  // 预载元数据（不自动播放，等用户点）
+  v.addEventListener('loadedmetadata', () => {}, { once: true });
+})();
+</script>
+</body>
+</html>
