@@ -40,8 +40,8 @@
 </head>
 <body class="port">
 <div id="wrap">
-  <video id="vv" playsinline webkit-playsinline preload="metadata" controls muted></video>
-  <video id="vh" playsinline webkit-playsinline preload="metadata" controls muted></video>
+  <video id="vv" playsinline webkit-playsinline preload="auto" controls muted></video>
+  <video id="vh" playsinline webkit-playsinline preload="auto" controls muted></video>
 </div>
 
 <div id="gate">
@@ -58,7 +58,7 @@
   const txt = document.getElementById('txt');
 
   vv.src = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@a293100a/assets/vertical.mp4';
-  vh.src = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@1255ffdc/assets/horizontal.mp4';
+  vh.src = 'https://cdn.jsdelivr.net/gh/Auroripple/birthday-card@64f424dd/assets/horizontal.mp4';
 
   let cur = vv;          // 当前正在看的那个
   let started = false;
