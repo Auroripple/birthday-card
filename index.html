@@ -199,6 +199,29 @@
     12%{opacity:.9;}
     100%{opacity:0;transform:translateY(-140px) scale(1.25);}
   }
+
+  /* ================= 开场门 ================= */
+  #gate{
+    position:absolute;inset:0;z-index:99;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:26px;
+    background:radial-gradient(120% 100% at 50% 50%, rgba(8,10,20,.45), rgba(0,0,0,.86));
+    cursor:pointer;transition:opacity .8s ease;
+  }
+  #gate.gone{opacity:0;pointer-events:none;}
+  #gateRing{
+    width:92px;height:92px;border-radius:50%;
+    border:1px solid rgba(231,192,123,.68);
+    display:flex;align-items:center;justify-content:center;
+    animation:gatePulse 2.8s ease-in-out infinite;
+    backdrop-filter:blur(4px);background:rgba(0,0,0,.25);
+  }
+  #gateRing::after{
+    content:"";width:0;height:0;border-left:20px solid rgba(246,239,228,.95);
+    border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:5px;
+  }
+  @keyframes gatePulse{0%,100%{transform:scale(1);opacity:.9;}50%{transform:scale(1.06);opacity:1;}}
+  #gateText{color:rgba(246,239,228,.82);font-size:15px;letter-spacing:.42em;text-indent:.42em;}
+  #gateSub{color:rgba(246,239,228,.45);font-size:12px;letter-spacing:.3em;text-indent:.3em;}
 </style>
 </head>
 <body>
@@ -244,6 +267,12 @@
     <div id="endTitle">
       <div id="endRule"></div>
       <div id="endText">生日快乐</div>
+    </div>
+
+    <div id="gate">
+      <div id="gateRing"></div>
+      <div id="gateText">点 一 下 开 启</div>
+      <div id="gateSub">带 音 乐 播 放</div>
     </div>
 
     <div class="bar" id="barTop"></div>
@@ -1212,6 +1241,12 @@
     at(25000, () => document.getElementById('content').classList.add('out'));
     at(25700, () => document.getElementById('endTitle').classList.add('on'));
     at(27500, () => endfade.classList.add('on'));
+    at(30500, () => {
+      if (!REC && window.__gate){
+        window.__gate.gateText.textContent = '再 看 一 遍';
+        window.__gate.gate.classList.remove('gone');
+      }
+    });
 
     at(6800, () => {
       for (let i = 0; i < 10; i++) at(i * 240, spawnEmber);
@@ -1227,9 +1262,18 @@
     buildBurst();
     buildExtras();
     if (REC){
+      document.getElementById('gate').style.display = 'none';
       window.playCard = play;
     } else {
-      play();
+      const gate = document.getElementById('gate');
+      const gateText = document.getElementById('gateText');
+      document.getElementById('gateRing').addEventListener('click', () => {});
+      gate.addEventListener('click', () => {
+        gate.classList.add('gone');
+        startMusic();
+        play();
+      });
+      window.__gate = { gate, gateText };
     }
   }).catch(() => {
     if (REC) window.playCard = () => {}; else play();
@@ -1237,12 +1281,12 @@
 
   /* ---------- 配乐 ---------- */
   const bgm = new Audio('assets/music.mp3');
+  window.__bgm = bgm;
   bgm.volume = 0.85;
   let bgmOn = false;
   function startMusic(){
     if (REC || bgmOn) return;
     bgmOn = true;
-    bgm.currentTime = 125;
     bgm.play().catch(() => {});
   }
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
